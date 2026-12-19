@@ -9284,6 +9284,7 @@ $('oSend').onclick = async function(){
   b.disabled = true; msg('m9','Отправляю…','wait');
   try{
     var res = await apiCall('off', { key: c.send, day: d, branch: wh, items: rows });
+    if (res.saved == null) res.saved = rows.length;
     SRV.off = res.saved;
     offDraftClear();
     msg('m9','Отправлено: ' + res.saved + ' позиций на списание ' + ru(d) + '. ' +
@@ -9925,6 +9926,9 @@ $('zSend').onclick = async function(){
     saveDB(); refresh(); zayDraftClear();
     /* Сколько чатов сотрудников получили список прямо сейчас. Филиалу это
        важнее, чем кажется: он видит, что список ушёл дальше, а не «в никуда». */
+    /* Приёмник не всегда называет число сохранённых строк — тогда это столько,
+       сколько отправили: иначе в сообщении стояло «undefined позиций». */
+    if (res.saved == null) res.saved = rows.length;
     SRV.zay = res.saved;
     var told = +res.told > 0 ? ' Сотрудники уже видят список в мессенджере.' : '';
     /* Убрали то, что уже забронировали, — это надо сказать прямо здесь, а не
