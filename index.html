@@ -9479,10 +9479,25 @@ var A0_DOMAIN = 'tt-almaty.eu.auth0.com';
 var A0_CLIENT = 'QA5t0bnJpn44L41zF6kyoBhTb7LflQAS';
 
 var API_CFG = 'sverka20_api';
+/* Копия настроек в памяти вкладки. Память браузера у Телеграма на iPhone бывает
+   переполнена или очищена: запись молча не проходила, и телефон, который вчера
+   работал, писал «не привязан к филиалу». Теперь записанное живёт хотя бы до
+   закрытия окна, даже если сохранить в браузер не вышло. */
+var API_MEM = null;
 function apiCfg(){
-  try{ return JSON.parse(localStorage.getItem(API_CFG) || '{}'); }catch(e){ return {}; }
+  var c = null;
+  if (API_MEM) c = JSON.parse(JSON.stringify(API_MEM));
+  else { try{ c = JSON.parse(localStorage.getItem(API_CFG) || 'null'); }catch(e){ c = null; } }
+  if (!c || typeof c !== 'object') c = {};
+  /* В Телеграме ключ филиала не нужен вовсе: кто это и какой у него филиал,
+     приёмник решает по подписи Телеграма (id человека) и группе филиала —
+     это и есть привязка, она хранится на сервере. Поэтому метку ставим всегда,
+     а не только когда в памяти браузера что-то записано. */
+  if (window.TGM && !S(c.send)) c.send = 'tg';
+  return c;
 }
 function apiSave(c){
+  API_MEM = JSON.parse(JSON.stringify(c || {}));
   try{ localStorage.setItem(API_CFG, JSON.stringify(c)); }catch(e){}
 }
 /* Настройки из ссылки: филиалу присылают готовый адрес, он открывает и работает.
